@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Users - FortiGate IP Blocklist Manager{% endblock %}
+
+{% block content %}
+  <div class="row">
+    <div class="card">
+      <h3>Add account</h3>
+      <form method="post" action="{{ url_for('admin.create_user') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+        <label>Username</label>
+        <input type="text" name="user" autocomplete="off"/>
+        <label>Password</label>
+        <input type="password" name="pw" autocomplete="new-password"/>
+        <label>Confirm password</label>
+        <input type="password" name="pw_confirm" autocomplete="new-password"/>
+        <label style="margin-top:10px;">
+          <input type="checkbox" name="must_change" checked/>
+          Require password change at first login
+        </label>
+        <div style="margin-top:12px;">
+          <button type="submit">Create account</button>
+        </div>
+      </form>
+      <p class="hint">
+        Every account is a full admin: it can manage the blocklist and manage
+        other accounts (including creating new ones).
+      </p>
+    </div>
+
+    <div class="card" style="width:640px;">
+      <h3>Accounts ({{ users|length }})</h3>
+      <table>
+        <thead>
+          <tr><th>User</th><th>Status</th><th>Created</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+            <tr>
+              <td><code>{{ u.username }}</code>
+                {% if u.username == current_user().username %}<span class="small">(you)</span>{% endif %}
+              </td>
+              <td class="small">
+                {% if u.disabled %}<span style="color:#b00;">disabled</span>{% else %}active{% endif %}
+                {% if u.must_change_password %}<br/><span style="color:#a60;">must change pw</span>{% endif %}
+              </td>
+              <td class="small">{{ u.created_at }}<br/>by {{ u.created_by }}</td>
+              <td>
+                <!-- Reset password -->
+                <details>
+                  <summary class="small">Reset password</summary>
+                  <form method="post" action="{{ url_for('admin.reset_password') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                    <input type="hidden" name="user" value="{{ u.username }}"/>
+                    <input type="password" name="pw" placeholder="New password" autocomplete="new-password"/>
+                    <input type="password" name="pw_confirm" placeholder="Confirm" autocomplete="new-password"/>
+                    <button type="submit">Set</button>
+                  </form>
+                </details>
+                {% if u.username != current_user().username %}
+                <!-- Enable / disable -->
+                <form class="inline" method="post" action="{{ url_for('admin.set_disabled') }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                  <input type="hidden" name="user" value="{{ u.username }}"/>
+                  <input type="hidden" name="disabled" value="{{ '0' if u.disabled else '1' }}"/>
+                  <button type="submit">{{ 'Enable' if u.disabled else 'Disable' }}</button>
+                </form>
+                <!-- Delete -->
+                <form class="inline" method="post" action="{{ url_for('admin.delete_user') }}"
+                      onsubmit="return confirm('Delete user {{ u.username }}?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                  <input type="hidden" name="user" value="{{ u.username }}"/>
+                  <button type="submit" class="danger">Delete</button>
+                </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

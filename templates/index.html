@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Blocklist - FortiGate IP Blocklist Manager{% endblock %}
+
+{% block content %}
+  <p class="small">Feed file: <code>{{ feed_path }}</code></p>
+
+  <div class="row">
+    <div class="card">
+      <h3>Add entry</h3>
+      <form method="post" action="{{ url_for('feed.add') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+        <input type="text" name="entry" autofocus
+               placeholder="45.83.23.10   or   178.62.100.0/24   or   203.0.113.40-203.0.113.60"/>
+        <div style="margin-top:10px;">
+          <button type="submit">Add</button>
+        </div>
+      </form>
+      <p class="hint">
+        Accepted formats: single IP, CIDR subnet, or start-end range (IPv4 or IPv6).
+        Comments (#...) in the feed file are ignored.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>Current entries ({{ entries|length }})</h3>
+      <form method="post" action="{{ url_for('feed.delete') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+        <table>
+          <thead>
+            <tr><th style="width:36px;"></th><th>Entry</th></tr>
+          </thead>
+          <tbody>
+            {% for e in entries %}
+              <tr>
+                <td><input type="checkbox" name="del" value="{{ e }}"/></td>
+                <td><code>{{ e }}</code></td>
+              </tr>
+            {% else %}
+              <tr><td></td><td class="small">No entries yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% if entries %}
+        <div style="margin-top:10px;">
+          <button type="submit" class="danger">Delete selected</button>
+        </div>
+        {% endif %}
+      </form>
+    </div>
+  </div>
+{% endblock %}

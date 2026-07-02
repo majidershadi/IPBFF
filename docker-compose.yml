@@ -1,0 +1,23 @@
+services:
+  blocklist:
+    build: .
+    image: fortigate-blocklist-manager
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5000:5000"   # front this with nginx/TLS; see nginx-example.conf
+    environment:
+      # REQUIRED in production (stable session signing key):
+      BL_SECRET_KEY: "${BL_SECRET_KEY:?set BL_SECRET_KEY in your .env}"
+      # First-run bootstrap of the initial admin (used only if no users exist).
+      # Prefer BL_ADMIN_PASSWORD_HASH via a secret in real deployments.
+      BL_ADMIN_USER: "${BL_ADMIN_USER:-admin}"
+      BL_ADMIN_PASSWORD: "${BL_ADMIN_PASSWORD:-}"
+      BL_ADMIN_PASSWORD_HASH: "${BL_ADMIN_PASSWORD_HASH:-}"
+      BL_ADMIN_FORCE_PASSWORD_CHANGE: "1"
+      # Set to 1 when the reverse proxy terminates TLS.
+      BL_COOKIE_SECURE: "${BL_COOKIE_SECURE:-0}"
+    volumes:
+      - blocklist-data:/data
+
+volumes:
+  blocklist-data:

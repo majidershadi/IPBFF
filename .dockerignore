@@ -1,0 +1,11 @@
+fortigate_blocker_env/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+users.json
+ip-blocklist.txt
+blacklist-audit.log
+*.tmp
+.env
+.git/

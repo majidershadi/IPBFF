@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{% block title %}FortiGate IP Blocklist Manager{% endblock %}</title>
+  <style>
+    :root { --line:#ddd; --muted:#555; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; margin: 0; color:#1b1b1b; }
+    .topbar { display:flex; justify-content:space-between; align-items:center;
+              padding:14px 24px; border-bottom:1px solid var(--line); background:#fafafa; }
+    .brand { font-size:1.25em; font-weight:650; }
+    .nav a { margin-left:14px; text-decoration:none; color:#1f5fbf; }
+    .nav .who { color:var(--muted); margin-left:14px; font-size:.9em; }
+    .container { padding:24px; }
+    .row { display:flex; gap:18px; align-items:flex-start; flex-wrap:wrap; }
+    .card { border:1px solid var(--line); border-radius:10px; padding:16px; width:520px; max-width:100%; }
+    input[type=text], input[type=password], select {
+      width:100%; padding:10px; border:1px solid #bbb; border-radius:8px; }
+    label { display:block; font-size:.9em; color:var(--muted); margin:8px 0 4px; }
+    button { padding:9px 14px; border-radius:8px; border:1px solid #888;
+             background:#f4f4f4; cursor:pointer; }
+    button:hover { background:#eee; }
+    button.danger { border-color:#c98; background:#fff0ec; }
+    .msg-ok  { background:#eaffea; border:1px solid #bfe6bf; padding:10px; border-radius:8px; margin-bottom:10px; }
+    .msg-err { background:#ffecec; border:1px solid #f0b8b8; padding:10px; border-radius:8px; margin-bottom:10px; }
+    .hint { color:var(--muted); font-size:.92em; }
+    table { width:100%; border-collapse:collapse; margin-top:10px; }
+    th, td { border-bottom:1px solid #eee; padding:8px; text-align:left; vertical-align:middle; }
+    th { background:#fafafa; }
+    .inline { display:inline; }
+    .small { font-size:.9em; color:var(--muted); }
+  </style>
+</head>
+<body>
+  {% if current_user() %}
+  <div class="topbar">
+    <div class="brand">FortiGate IP Blocklist Manager</div>
+    <div class="nav">
+      <a href="{{ url_for('feed.index') }}">Blocklist</a>
+      <a href="{{ url_for('admin.list_users') }}">Users</a>
+      <a href="{{ url_for('feed.download') }}">Download</a>
+      <a href="{{ url_for('account.change_password') }}">Password</a>
+      <a href="{{ url_for('auth.logout') }}">Logout</a>
+      <span class="who">{{ current_user().username }}</span>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="{{ 'msg-ok' if cat == 'ok' else 'msg-err' }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </div>
+</body>
+</html>

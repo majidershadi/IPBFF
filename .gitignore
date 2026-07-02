@@ -1,0 +1,15 @@
+# Virtualenv
+fortigate_blocker_env/
+.venv/
+venv/
+
+# Runtime data / secrets (never commit these)
+users.json
+ip-blocklist.txt
+*.tmp
+blacklist-audit.log
+.env
+
+# Python
+__pycache__/
+*.py[cod]
